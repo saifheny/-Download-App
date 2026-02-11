@@ -1,390 +1,668 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تحميل تطبيق نبض الأمة</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Poppins:wght@700&display=swap');
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة NovaChat X | دردشة نصية وصوتية وفيديو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Changa:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #050816;
+      --panel: rgba(14, 18, 37, 0.76);
+      --text: #ecf5ff;
+      --muted: #9fb2c9;
+      --accent: #00d2ff;
+      --accent-2: #7b5cff;
+      --danger: #ff5978;
+      --ok: #3ce37d;
+      --border: rgba(255, 255, 255, 0.12);
+      --glow: 0 0 35px rgba(0, 210, 255, 0.24);
+    }
 
-        /* إعدادات أساسية للصفحة (نفس تصميم المنصة الأولى) */
-        body {
-            margin: 0;
-            font-family: 'Cairo', sans-serif;
-            background-color: #ffffff;
-            color: #333;
-            box-sizing: border-box;
-        }
+    * { box-sizing: border-box; }
 
-        .content-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            width: 100%;
-            max-width: 450px;
-            margin: 0 auto;
-            padding: 25px;
-            box-sizing: border-box;
-        }
-        
-        /* حاوية الشعار */
-        .logo-container {
-            background-color: white;
-            border-radius: 24px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
-            padding: 25px;
-            margin-bottom: 25px;
-            width: 150px; /* تحديد عرض ثابت للحاوية */
-            height: 150px; /* تحديد ارتفاع ثابت للحاوية */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Cairo", system-ui, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 700px at 80% -10%, rgba(123, 92, 255, 0.25), transparent 40%),
+                  radial-gradient(900px 600px at -10% 10%, rgba(0, 210, 255, 0.2), transparent 40%),
+                  var(--bg);
+      overflow-x: hidden;
+    }
 
-        .logo {
-            width: 100px; /* تعديل حجم الشعار الجديد */
-            height: auto;
-            display: block;
-        }
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
+      opacity: 0.85;
+    }
 
-        /* حاوية العنوان وزر المشاركة */
-        .title-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 15px;
-            position: relative;
-        }
-        
-        /* زر المشاركة */
-        .share-btn {
-            background-color: #f0f2f5;
-            border: none;
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background-color 0.3s, transform 0.2s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
+    .noise {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.08) 0.6px, transparent 0.6px);
+      background-size: 3px 3px;
+      opacity: 0.07;
+    }
 
-        .share-btn:hover {
-            background-color: #e4e6eb;
-            transform: scale(1.1);
-        }
-        
-        .share-btn svg {
-            width: 22px;
-            height: 22px;
-            fill: #333;
-        }
-        
-        /* إشعار تم النسخ */
-        .tooltip {
-            position: absolute;
-            background-color: #333;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.9em;
-            bottom: -35px;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            visibility: hidden;
-            transition: opacity 0.3s;
-            white-space: nowrap;
-        }
-        
-        .share-btn.show-tooltip .tooltip {
-            opacity: 1;
-            visibility: visible;
-        }
+    .container {
+      width: min(1200px, 95vw);
+      margin: 1.2rem auto 2.2rem;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 1rem;
+    }
 
-        /* عنوان التطبيق */
-        .app-title {
-            font-family: 'Poppins', sans-serif;
-            font-size: 3.2em; /* تعديل حجم الخط ليتناسب مع الاسم */
-            font-weight: 700;
-            margin: 0;
-            color: #1c1e21;
-        }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      box-shadow: var(--glow);
+    }
 
-        /* وصف التطبيق */
-        .app-description {
-            font-size: 1.1em;
-            color: #555;
-            margin: 10px 0 30px 0;
-        }
+    .sidebar {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      height: calc(100vh - 3rem);
+      position: sticky;
+      top: 1rem;
+    }
 
-        /* === قسم معرض الصور === */
-        .gallery {
-            display: flex;
-            overflow-x: auto;
-            scroll-snap-type: x mandatory;
-            gap: 12px;
-            padding: 10px 0;
-            margin-bottom: 25px;
-            width: 100%;
-            -webkit-overflow-scrolling: touch;
-        }
-        .gallery::-webkit-scrollbar {
-            display: none;
-        }
+    .brand h1 {
+      margin: 0;
+      font-family: "Changa", sans-serif;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
 
-        .gallery-item {
-            flex: 0 0 auto;
-            scroll-snap-align: start;
-            cursor: pointer;
-        }
+    .brand p {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
 
-        .gallery-item img {
-            width: auto;
-            height: 250px;
-            border-radius: 12px;
-            display: block;
-            transition: transform 0.2s ease;
-        }
-        .gallery-item:hover img {
-            transform: scale(1.03);
-        }
+    .icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(130deg, var(--accent), var(--accent-2));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      box-shadow: 0 0 14px rgba(123, 92, 255, 0.5);
+    }
 
-        /* === تصميم الـ Lightbox (عارض الصور) === */
-        .lightbox {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.85);
-            justify-content: center;
-            align-items: center;
-        }
+    .controls, .storage-guide, .ai-guide {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      background: rgba(255,255,255,0.02);
+    }
 
-        .lightbox-content {
-            max-width: 90%;
-            max-height: 85%;
-            display: block;
-            margin: auto;
-        }
+    .controls label, .storage-guide h3, .ai-guide h3 {
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin: 0 0 0.4rem;
+      display: block;
+    }
 
-        .lightbox-close, .lightbox-prev, .lightbox-next {
-            cursor: pointer;
-            position: absolute;
-            color: white;
-            font-size: 40px;
-            font-weight: bold;
-            transition: 0.3s;
-            user-select: none;
-        }
-        
-        .lightbox-close:hover, .lightbox-prev:hover, .lightbox-next:hover {
-            color: #bbb;
-        }
+    input, textarea, button, select {
+      font-family: inherit;
+    }
 
-        .lightbox-close { top: 20px; right: 35px; }
-        .lightbox-prev, .lightbox-next { top: 50%; transform: translateY(-50%); padding: 16px; }
-        .lightbox-prev { left: 10px; }
-        .lightbox-next { right: 10px; }
+    input, textarea, select {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 15, 32, 0.65);
+      color: var(--text);
+      padding: 0.72rem;
+      outline: none;
+      margin-bottom: 0.55rem;
+    }
 
-        /* نص التنويه الإضافي */
-        .extra-info {
-            font-size: 1em;
-            color: #555;
-            line-height: 1.7;
-            margin-bottom: 30px;
-            background-color: #f9f9f9;
-            padding: 20px;
-            border-radius: 12px;
-            text-align: right;
-            border: 1px solid #eee;
-        }
-        .extra-info h3 {
-            margin-top: 0;
-            color: #333;
-        }
-        .extra-info .highlight {
-            font-weight: bold;
-            color: #007BFF;
-        }
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(0, 210, 255, 0.65);
+      box-shadow: 0 0 0 2px rgba(0,210,255,0.18);
+    }
 
+    .btn-row {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
 
-        /* زر التحميل */
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            color: white;
-            background: linear-gradient(45deg, #007BFF, #00C6FF);
-            padding: 14px 30px;
-            border-radius: 50px;
-            font-weight: 700;
-            font-size: 1.1em;
-            border: none;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
-            transition: all 0.3s ease;
-            width: 100%;
-            box-sizing: border-box;
-        }
-        .download-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 6px 14px rgba(0, 123, 255, 0.4);
-        }
-        .download-btn .icon {
-            margin-left: 10px;
-            width: 20px;
-            height: 20px;
-        }
-    </style>
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 0.65rem 0.9rem;
+      color: white;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .btn-muted { background: rgba(255,255,255,0.16); }
+    .btn-danger { background: linear-gradient(120deg, #ff4d77, #ff7b54); }
+    .btn-ok { background: linear-gradient(120deg, #0dbf67, #3ce37d); }
+
+    .main {
+      padding: 1rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto auto;
+      gap: 0.85rem;
+      min-height: calc(100vh - 3rem);
+    }
+
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .room-chip {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04);
+      color: #c2dcff;
+      font-size: 0.85rem;
+    }
+
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 0.85rem;
+      overflow: auto;
+      background: rgba(5, 8, 22, 0.55);
+      min-height: 260px;
+    }
+
+    .message {
+      padding: 0.65rem 0.8rem;
+      border-radius: 12px;
+      margin-bottom: 0.55rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.05);
+      animation: pop .25s ease;
+    }
+
+    .message.self {
+      border-color: rgba(60,227,125,.35);
+      background: rgba(30, 137, 79, 0.2);
+    }
+
+    .meta {
+      font-size: 0.76rem;
+      color: #b8c8de;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.2rem;
+      gap: .7rem;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem;
+    }
+
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(210px,1fr));
+      gap: 0.7rem;
+    }
+
+    video {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #000;
+      min-height: 140px;
+    }
+
+    .help {
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.65;
+      margin: .35rem 0 0;
+    }
+
+    ul {
+      margin: .35rem 0 0;
+      padding-right: 1rem;
+      color: #d4e5ff;
+      line-height: 1.7;
+      font-size: .86rem;
+    }
+
+    code {
+      background: rgba(255,255,255,0.1);
+      padding: 0.12rem 0.35rem;
+      border-radius: 7px;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .small { font-size: .8rem; color: #c5d6ec; }
+
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main { min-height: auto; }
+    }
+  </style>
 </head>
 <body>
+  <canvas id="bgCanvas"></canvas>
+  <div class="noise"></div>
 
-    <!-- عارض الصور (Lightbox) -->
-    <div id="myLightbox" class="lightbox">
-        <span class="lightbox-close">&times;</span>
-        <img class="lightbox-content" id="lightboxImg">
-        <a class="lightbox-prev">&#10094;</a>
-        <a class="lightbox-next">&#10095;</a>
-    </div>
+  <div class="container">
+    <aside class="sidebar panel">
+      <section class="brand">
+        <h1><span class="icon">N</span> NovaChat X</h1>
+        <p>منصة دردشة متقدمة بملف واحد: رسائل لحظية محلية، مكالمات صوت/فيديو WebRTC، تخزين محلي، وإرشادات تكامل مع حلول Open Source.</p>
+      </section>
 
-    <!-- المحتوى الرئيسي للصفحة -->
-    <div class="content-wrapper">
-        
-        <div class="logo-container">
-            <img src="https://i.postimg.cc/027cH913/image.png" alt="شعار نبض الأمة" class="logo">
+      <section class="controls">
+        <label for="username">اسمك في الغرفة</label>
+        <input id="username" placeholder="مثال: أحمد المطور" />
+        <label for="roomId">معرف الغرفة</label>
+        <input id="roomId" placeholder="مثال: room-alpha" />
+        <div class="btn-row">
+          <button id="joinBtn">دخول / إنشاء غرفة</button>
+          <button id="clearBtn" class="btn-muted">مسح محفوظات الغرفة</button>
         </div>
-        
-        <div class="title-container">
-            <h1 class="app-title">نبض الأمة</h1>
-            <button class="share-btn" id="shareButton" aria-label="مشاركة">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"></path></svg>
-                <div class="tooltip">تم النسخ!</div>
-            </button>
+      </section>
+
+      <section class="storage-guide">
+        <h3>دليل التخزين المفتوح (Open Source)</h3>
+        <ul>
+          <li><strong>محليًا:</strong> يتم حفظ الرسائل في <code>localStorage</code> لكل غرفة.</li>
+          <li><strong>لحظيًا في نفس المتصفح/الجهاز:</strong> عبر <code>BroadcastChannel</code>.</li>
+          <li><strong>أونلاين (اقترحات مفتوحة المصدر):</strong> Supabase / Appwrite / PocketBase / Firebase البديل المفتوح (مثل Nhost).</li>
+          <li><strong>ملفات وإعلام:</strong> IPFS + Web3.Storage / Helia لتخزين لامركزي.</li>
+        </ul>
+        <p class="help">لربط التخزين الأونلاين: استبدل وظائف <code>saveMessage()</code> و <code>loadMessages()</code> بطلبات API لخادمك المفتوح.</p>
+      </section>
+
+      <section class="ai-guide">
+        <h3>AI مفتوح المصدر (للتحكم/الأتمتة)</h3>
+        <ul>
+          <li>نماذج محلية عبر Ollama (مثل Llama / Mistral).</li>
+          <li>LocalAI كواجهة متوافقة مع OpenAI API.</li>
+          <li>Transformers.js لتشغيل نماذج مباشرة داخل المتصفح.</li>
+        </ul>
+        <p class="small">يمكنك جعل الـAI يراقب الرسائل، يلخص المحادثات، أو يدير الردود التلقائية عبر Hook بسيط داخل الدالة <code>runAIAssistant()</code>.</p>
+      </section>
+    </aside>
+
+    <main class="main panel">
+      <div class="topline">
+        <div>
+          <strong id="roomTitle">الغرفة: —</strong>
+          <div class="status" id="connState">الحالة: غير متصل</div>
+        </div>
+        <span class="room-chip" id="membersHint">عدد الرسائل: 0</span>
+      </div>
+
+      <section id="chatBox" class="chat-box"></section>
+
+      <section class="composer">
+        <textarea id="messageInput" rows="3" placeholder="اكتب رسالتك... يدعم حفظ الرسائل محلياً ومزامنة لحظية داخل نفس الجهاز"></textarea>
+        <button id="sendBtn" class="btn-ok">إرسال</button>
+      </section>
+
+      <section>
+        <div class="btn-row" style="margin-bottom:.6rem;">
+          <button id="startMediaBtn">تشغيل الكاميرا/المايك</button>
+          <button id="createOfferBtn">إنشاء Offer</button>
+          <button id="createAnswerBtn">إنشاء Answer</button>
+          <button id="setRemoteBtn" class="btn-muted">تعيين Remote SDP</button>
+          <button id="hangupBtn" class="btn-danger">إنهاء المكالمة</button>
         </div>
 
-        <p class="app-description">من أحدث إصداراته. تجربة ليس لها مثيل.</p>
+        <textarea id="signalData" rows="4" placeholder="ألصق/انسخ الـSDP هنا للتبادل اليدوي بدون سيرفر Signal"></textarea>
+        <p class="help">لتشغيل مكالمة حقيقية بين جهازين: افتح نفس الصفحة على جهازين، فعّل الوسائط، أنشئ Offer من الأول والصقه في الثاني، أنشئ Answer من الثاني والصقه في الأول.</p>
 
-        <!-- معرض الصور (مع الصور الجديدة) -->
-        <div class="gallery">
-            <!-- سيتم إضافة الصور هنا بواسطة جافاسكريبت -->
+        <div class="media-grid">
+          <div>
+            <div class="small">الكاميرا المحلية</div>
+            <video id="localVideo" autoplay playsinline muted></video>
+          </div>
+          <div>
+            <div class="small">المتصل البعيد</div>
+            <video id="remoteVideo" autoplay playsinline></video>
+          </div>
         </div>
-        
-        <!-- القسم الخاص بالنص الإضافي الذي طلبته -->
-        <div class="extra-info">
-            <h3>🔹 تنويه مهم وشفاف</h3>
-            <p>
-                كل عائدات الإعلانات يتم تقسيمها بشفافية إلى قسمين:
-                <br>
-                <span class="highlight">1. البنية التحتية والخدمات:</span> لتغطية تكاليف التشغيل والسيرفرات.
-                <br>
-                <span class="highlight">2. القضية الفلسطينية:</span> الجزء الثاني يذهب مباشرةً لدعم الشعب الفلسطيني.
-            </p>
-            <p>
-                <span class="highlight">💡 لضمان الشفافية الكاملة:</span>
-                مع نهاية كل شهر، سيتم نشر فيديو رسمي يوضح خطوات تحويل نصف الأرباح لدعم القضية.
-            </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // ====== خلفية 3D بسيطة بالـCanvas ======
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resizeCanvas() {
+      w = canvas.width = innerWidth;
+      h = canvas.height = innerHeight;
+      particles = Array.from({ length: Math.min(120, Math.floor(w / 12)) }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z: Math.random() * 1 + 0.2,
+        vx: (Math.random() - .5) * .6,
+        vy: (Math.random() - .5) * .6
+      }));
+    }
+
+    function drawBg() {
+      ctx.clearRect(0, 0, w, h);
+      for (const p of particles) {
+        p.x += p.vx * p.z;
+        p.y += p.vy * p.z;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+        const r = 1.2 + p.z * 1.8;
+        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 6);
+        g.addColorStop(0, 'rgba(130,220,255,0.9)');
+        g.addColorStop(1, 'rgba(123,92,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(drawBg);
+    }
+
+    addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    drawBg();
+
+    // ====== عناصر التطبيق ======
+    const usernameInput = document.getElementById('username');
+    const roomIdInput = document.getElementById('roomId');
+    const joinBtn = document.getElementById('joinBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const roomTitle = document.getElementById('roomTitle');
+    const chatBox = document.getElementById('chatBox');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const membersHint = document.getElementById('membersHint');
+    const connState = document.getElementById('connState');
+
+    const startMediaBtn = document.getElementById('startMediaBtn');
+    const createOfferBtn = document.getElementById('createOfferBtn');
+    const createAnswerBtn = document.getElementById('createAnswerBtn');
+    const setRemoteBtn = document.getElementById('setRemoteBtn');
+    const hangupBtn = document.getElementById('hangupBtn');
+    const signalData = document.getElementById('signalData');
+    const localVideo = document.getElementById('localVideo');
+    const remoteVideo = document.getElementById('remoteVideo');
+
+    let currentRoom = '';
+    let currentUser = '';
+    let channel = null;
+
+    let localStream = null;
+    let remoteStream = new MediaStream();
+    remoteVideo.srcObject = remoteStream;
+    let pc = null;
+
+    // ====== تخزين محلي ======
+    function roomKey(room) {
+      return `novachat_messages_${room}`;
+    }
+
+    function loadMessages(room) {
+      return JSON.parse(localStorage.getItem(roomKey(room)) || '[]');
+    }
+
+    function saveMessage(room, message) {
+      const all = loadMessages(room);
+      all.push(message);
+      localStorage.setItem(roomKey(room), JSON.stringify(all.slice(-400)));
+    }
+
+    function renderMessages(messages) {
+      chatBox.innerHTML = '';
+      messages.forEach(renderMessage);
+      membersHint.textContent = `عدد الرسائل: ${messages.length}`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function renderMessage(msg) {
+      const div = document.createElement('article');
+      div.className = `message ${msg.user === currentUser ? 'self' : ''}`;
+      div.innerHTML = `
+        <div class="meta">
+          <span>${escapeHtml(msg.user)}</span>
+          <span>${new Date(msg.time).toLocaleTimeString('ar-EG')}</span>
         </div>
+        <div>${escapeHtml(msg.text)}</div>
+      `;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
 
-        <a href="https://apk.e-droid.net/apk/app3454625-xg4kt8.apk?v=30" class="download-btn">
-            <svg class="icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="white">
-                <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/>
-            </svg>
-            <span>تنزيل التطبيق</span>
-        </a>
+    function escapeHtml(text = '') {
+      return text.replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[ch]));
+    }
 
-    </div>
+    // ====== BroadcastChannel للدردشة المحلية اللحظية ======
+    function connectRoom() {
+      const room = roomIdInput.value.trim();
+      const user = usernameInput.value.trim();
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const galleryContainer = document.querySelector('.gallery');
-            const lightbox = document.getElementById('myLightbox');
-            const lightboxImg = document.getElementById('lightboxImg');
-            const closeBtn = document.querySelector('.lightbox-close');
-            const prevBtn = document.querySelector('.lightbox-prev');
-            const nextBtn = document.querySelector('.lightbox-next');
+      if (!room || !user) {
+        alert('اكتب اسمك ومعرف الغرفة أولاً.');
+        return;
+      }
 
-            // مصفوفة تحتوي على روابط الصور الجديدة
-            const images = [
-                "https://i.postimg.cc/v8KdCZVh/f19e4620-baf5-46cc-913f-330e617a43fe.jpg",
-                "https://i.postimg.cc/P5WsLbFF/f4bb7672-1109-432e-b26e-ecd976ddc63f.jpg",
-                "https://i.postimg.cc/2jgShw2k/d9cd9709-974f-4fce-9b38-f7d64d11870b.jpg",
-                "https://i.postimg.cc/pdVWR1XQ/f355a8a4-3b00-41e8-8b65-320fa56643b5.jpg"
-            ];
+      if (channel) channel.close();
 
-            let currentIndex = 0;
+      currentRoom = room;
+      currentUser = user;
+      localStorage.setItem('novachat_last_user', user);
+      localStorage.setItem('novachat_last_room', room);
 
-            images.forEach((src, index) => {
-                const galleryItem = document.createElement('div');
-                galleryItem.className = 'gallery-item';
-                const img = document.createElement('img');
-                img.src = src;
-                img.alt = `لقطة شاشة للتطبيق ${index + 1}`;
-                galleryItem.appendChild(img);
-                galleryContainer.appendChild(galleryItem);
-                galleryItem.addEventListener('click', () => openLightbox(index));
-            });
+      channel = new BroadcastChannel(`novachat_${room}`);
+      channel.onmessage = (event) => {
+        const msg = event.data;
+        saveMessage(currentRoom, msg);
+        renderMessage(msg);
+        membersHint.textContent = `عدد الرسائل: ${loadMessages(currentRoom).length}`;
+        runAIAssistant(msg);
+      };
 
-            function openLightbox(index) {
-                currentIndex = index;
-                lightboxImg.src = images[currentIndex];
-                lightbox.style.display = 'flex';
-            }
+      roomTitle.textContent = `الغرفة: ${room}`;
+      connState.textContent = 'الحالة: متصل محلياً (BroadcastChannel)';
+      renderMessages(loadMessages(room));
+    }
 
-            function closeLightbox() { lightbox.style.display = 'none'; }
-            function showNextImage() {
-                currentIndex = (currentIndex + 1) % images.length;
-                lightboxImg.src = images[currentIndex];
-            }
-            function showPrevImage() {
-                currentIndex = (currentIndex - 1 + images.length) % images.length;
-                lightboxImg.src = images[currentIndex];
-            }
+    function sendMessage() {
+      if (!currentRoom || !currentUser) {
+        alert('ادخل الغرفة أولاً.');
+        return;
+      }
 
-            closeBtn.addEventListener('click', closeLightbox);
-            nextBtn.addEventListener('click', showNextImage);
-            prevBtn.addEventListener('click', showPrevImage);
-            lightbox.addEventListener('click', (e) => {
-                if (e.target === lightbox) closeLightbox();
-            });
+      const text = messageInput.value.trim();
+      if (!text) return;
 
-            // --- كود زر المشاركة (نفس كود المنصة الأولى) ---
-            const shareButton = document.getElementById('shareButton');
-            
-            shareButton.addEventListener('click', async () => {
-                const shareData = {
-                    title: document.title,
-                    text: 'تحميل تطبيق نبض الأمة الرائع!',
-                    url: window.location.href
-                };
+      const msg = {
+        id: crypto.randomUUID(),
+        user: currentUser,
+        text,
+        time: Date.now()
+      };
 
-                if (navigator.share) {
-                    try {
-                        await navigator.share(shareData);
-                    } catch (err) {
-                        console.error('خطأ في المشاركة:', err);
-                    }
-                } else {
-                    try {
-                        await navigator.clipboard.writeText(window.location.href);
-                        shareButton.classList.add('show-tooltip');
-                        setTimeout(() => {
-                            shareButton.classList.remove('show-tooltip');
-                        }, 2000);
-                    } catch (err) {
-                        console.error('فشل نسخ الرابط:', err);
-                        alert('فشل نسخ الرابط، يرجى نسخه يدويًا.');
-                    }
-                }
-            });
-        });
-    </script>
+      saveMessage(currentRoom, msg);
+      renderMessage(msg);
+      membersHint.textContent = `عدد الرسائل: ${loadMessages(currentRoom).length}`;
+      channel?.postMessage(msg);
+      messageInput.value = '';
+      runAIAssistant(msg);
+    }
+
+    function clearRoomHistory() {
+      if (!currentRoom) {
+        alert('لا توجد غرفة نشطة لمسحها.');
+        return;
+      }
+      if (!confirm('هل تريد حذف كل رسائل هذه الغرفة من جهازك؟')) return;
+      localStorage.removeItem(roomKey(currentRoom));
+      renderMessages([]);
+    }
+
+    // ====== WebRTC (Signal يدوي) ======
+    function setupPeerConnection() {
+      if (pc) pc.close();
+      pc = new RTCPeerConnection({
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:global.stun.twilio.com:3478' }
+        ]
+      });
+
+      pc.onconnectionstatechange = () => {
+        connState.textContent = `الحالة: ${pc.connectionState}`;
+      };
+
+      pc.onicecandidate = (e) => {
+        if (!e.candidate && pc.localDescription) {
+          signalData.value = JSON.stringify(pc.localDescription);
+        }
+      };
+
+      pc.ontrack = (event) => {
+        event.streams[0].getTracks().forEach(track => remoteStream.addTrack(track));
+      };
+
+      if (localStream) {
+        localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+      }
+    }
+
+    async function startMedia() {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+        localVideo.srcObject = localStream;
+        setupPeerConnection();
+      } catch (error) {
+        alert('تعذر الوصول للكاميرا/المايك. تأكد من الصلاحيات.');
+        console.error(error);
+      }
+    }
+
+    async function createOffer() {
+      if (!pc) setupPeerConnection();
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      signalData.value = JSON.stringify(pc.localDescription);
+    }
+
+    async function createAnswer() {
+      if (!pc) setupPeerConnection();
+      try {
+        const remote = JSON.parse(signalData.value.trim());
+        await pc.setRemoteDescription(new RTCSessionDescription(remote));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        signalData.value = JSON.stringify(pc.localDescription);
+      } catch (e) {
+        alert('صيغة SDP غير صحيحة للـAnswer.');
+      }
+    }
+
+    async function setRemoteDescriptionFromInput() {
+      if (!pc) setupPeerConnection();
+      try {
+        const remote = JSON.parse(signalData.value.trim());
+        await pc.setRemoteDescription(new RTCSessionDescription(remote));
+      } catch (e) {
+        alert('صيغة SDP غير صحيحة.');
+      }
+    }
+
+    function hangup() {
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+      remoteStream.getTracks().forEach(t => t.stop());
+      remoteStream = new MediaStream();
+      remoteVideo.srcObject = remoteStream;
+      connState.textContent = 'الحالة: تم إنهاء المكالمة';
+    }
+
+    // ====== نقطة دمج AI ======
+    function runAIAssistant(msg) {
+      // مثال بسيط: تنبيه عند كلمات مهمة. استبدله بربط API لنموذج مفتوح المصدر.
+      const flags = ['مهم', 'عاجل', 'urgent', 'help'];
+      if (flags.some(f => msg.text.toLowerCase().includes(f))) {
+        connState.textContent = 'الحالة: AI Assistant رصد رسالة ذات أولوية';
+      }
+    }
+
+    // ====== أحداث ======
+    joinBtn.addEventListener('click', connectRoom);
+    sendBtn.addEventListener('click', sendMessage);
+    clearBtn.addEventListener('click', clearRoomHistory);
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    startMediaBtn.addEventListener('click', startMedia);
+    createOfferBtn.addEventListener('click', createOffer);
+    createAnswerBtn.addEventListener('click', createAnswer);
+    setRemoteBtn.addEventListener('click', setRemoteDescriptionFromInput);
+    hangupBtn.addEventListener('click', hangup);
+
+    // Auto-fill آخر جلسة
+    usernameInput.value = localStorage.getItem('novachat_last_user') || '';
+    roomIdInput.value = localStorage.getItem('novachat_last_room') || 'room-alpha';
+  </script>
 </body>
 </html>
